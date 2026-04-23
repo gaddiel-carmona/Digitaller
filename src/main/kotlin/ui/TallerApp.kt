@@ -1,0 +1,20 @@
+package ui
+
+import androidx.compose.runtime.*
+import androidx.compose.material.*
+import viewModel.TallerViewModel
+
+@Composable
+fun TallerApp(viewModel: TallerViewModel) {
+    var pantalla by remember { mutableStateOf("MENU") }
+
+    MaterialTheme {
+        when (pantalla) {
+            "MENU" -> MainMenu(onSelect = { pantalla = it })
+            "CLIENTES" -> ClienteScreen(viewModel = viewModel, onBack = { pantalla = "MENU" })
+            "VEHICULOS" -> VehiculoScreen(viewModel = viewModel, onBack = { pantalla = "MENU" })
+            "REPARACIONES" -> ReparacionScreen(viewModel = viewModel, onBack = { pantalla = "MENU" })
+            "MANTENIMIENTOS" -> MantenimientoScreen(viewModel = viewModel, onBack = { pantalla = "MENU" })
+        }
+    }
+}

@@ -1,0 +1,52 @@
+{
+  "clientes": [
+    {
+      "id": "39405782C",
+      "nombre": "Gaddiel",
+      "apellidos": "Carmona Rojas",
+      "telefono": "672399869",
+      "email": "gaddielcarmona@gmail.com",
+      "direccion": "calle colon",
+      "fechaRegistro": "2005-12-20"
+    },
+    {
+      "id": "45678904X",
+      "nombre": "Gerard",
+      "apellidos": "Palà",
+      "telefono": "654321876",
+      "email": "gpala@insdanielblanxart.cat",
+      "direccion": "C/Vall d\u0027aran 96-98",
+      "fechaRegistro": "1990-05-30"
+    },
+    {
+      "id": "añfdljk\t",
+      "nombre": "",
+      "apellidos": "",
+      "telefono": "",
+      "email": "",
+      "direccion": "",
+      "fechaRegistro": ""
+    },
+    {
+      "id": "dlfkjads\t",
+      "nombre": "lkjhl",
+      "apellidos": "",
+      "telefono": "lkjhj",
+      "email": "kjgjh",
+      "direccion": "jhgkj",
+      "fechaRegistro": "lhfdkjadsfhl"
+    },
+    {
+      "id": "987987987",
+      "nombre": "adlkh",
+      "apellidos": "lkjh",
+      "telefono": "lkjh",
+      "email": "lkjh",
+      "direccion": "lkjh",
+      "fechaRegistro": "mnv"
+    }
+  ],
+  "vehiculos": [],
+  "reparaciones": [],
+  "mantenimientos": []
+}
