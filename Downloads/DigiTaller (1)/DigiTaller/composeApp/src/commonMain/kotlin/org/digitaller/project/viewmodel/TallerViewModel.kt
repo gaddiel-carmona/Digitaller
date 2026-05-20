@@ -1,43 +1,80 @@
 package org.digitaller.project.viewmodel
 
 import androidx.compose.runtime.mutableStateListOf
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
 import org.digitaller.project.exceptions.MatriculaInvalida
 import org.digitaller.project.models.*
-import org.digitaller.project.repository.TallerRepository
+import org.digitaller.project.repository.ApiRepository
 
 /**
- * Esta clase es la que conecta la interfaz de usuario con los datos.
- * La UI no toca los datos directamente, sino que llama a las funciones
- * de aquí y este se encarga de comunicarse con el repositorio.
+ * TallerViewModel connecta la interfície d'usuari amb les dades remotes.
+ *
+ * En aquest commit (9), el ViewModel ja no utilitza TallerRepository (local),
+ * sinó l'ApiRepository, que fa peticions HTTP a l'API REST.
+ *
+ * La UI no sap d'on venen les dades.
+ * El ViewModel no sap com funciona l'API per dins.
+ *
+ * Flux: UI → ViewModel → ApiRepository → API REST → MongoDB
  */
-class TallerViewModel {
+class TallerViewModel : ViewModel() {
 
-    private val repository = TallerRepository()
+    /** Repository remot que es comunica amb l'API REST */
+    private val repository = ApiRepository()
 
-    /** Lista de clientes que ve la UI, se actualiza sola cuando añadimos uno nuevo */
+    /** Llista de clients observable per la UI */
     val clientes = mutableStateListOf<Cliente>()
 
-    /** Lista de vehículos que ve la UI y actualiza sola cuando añadimos uno nuevo. */
+    /** Llista de vehicles observable per la UI */
     val vehiculos = mutableStateListOf<Vehiculo>()
 
-    /** Lista de servicios (reparaciones y mantenimientos) que ve la UI */
+    /** Llista de serveis (reparacions i manteniments) observable per la UI */
     val servicios = mutableStateListOf<Servicio>()
 
+    /** Indica si s'estan carregant dades (per mostrar un indicador a la UI) */
+    var isLoading = androidx.compose.runtime.mutableStateOf(false)
+
     /**
-     * Cuando se crea el ViewModel cargamos los datos del repositorio
-     * para que la UI los pueda mostrar desde el principio.
+     * En crear el ViewModel, es carreguen les dades de l'API de forma asíncrona.
+     * Això evita bloquejar la interfície d'usuari mentre arriben les dades.
      */
     init {
-        clientes.addAll(repository.findAllClientes())
-        vehiculos.addAll(repository.findAllVehiculos())
-        servicios.addAll(repository.findAllServicios())
+        carregarDades()
     }
 
     /**
-     * Añade un cliente nuevo, y antes comprueba que no exista ya uno
-     * con el mismo DNI, y si existe, devuelve un mensaje de error
+     * Carrega totes les dades de l'API REST de forma concurrent.
+     * S'executa en una corrutina per no bloquejar la UI.
+     */
+    fun carregarDades() {
+        viewModelScope.launch {
+            isLoading.value = true
+            val clientesRemots = repository.findAllClientes()
+            val vehiculosRemots = repository.findAllVehiculos()
+            val reparacionsRemotes = repository.findAllReparaciones()
+            val mantenimentsRemots = repository.findAllMantenimientos()
+
+            clientes.clear()
+            clientes.addAll(clientesRemots)
+
+            vehiculos.clear()
+            vehiculos.addAll(vehiculosRemots)
+
+            servicios.clear()
+            servicios.addAll(reparacionsRemotes)
+            servicios.addAll(mantenimentsRemots)
+
+            isLoading.value = false
+        }
+    }
+
+    /**
+     * Afegeix un nou client a l'API REST.
+     * S'executa de forma asíncrona per no bloquejar la UI.
      *
-     * @return Mensaje con el resultado de la operación.
+     * @return Missatge amb el resultat de l'operació.
      */
     fun agregarCliente(
         id: String,
@@ -46,23 +83,28 @@ class TallerViewModel {
         telefono: String,
         email: String,
         direccion: String,
-        fechaRegistro: String
-    ): String {
-        val ok = repository.saveCliente(
-            Cliente(id, nombre, apellidos, telefono, email, direccion, fechaRegistro)
-        )
-        if (!ok) return "Error: ya existe un cliente con ese DNI."
-        clientes.clear()
-        clientes.addAll(repository.findAllClientes())
-        return "Cliente añadido correctamente!"
+        fechaRegistro: String,
+        onResult: (String) -> Unit
+    ) {
+        viewModelScope.launch {
+            val ok = repository.saveCliente(
+                Cliente(id, nombre, apellidos, telefono, email, direccion, fechaRegistro)
+            )
+            if (!ok) {
+                onResult("Error: ja existeix un client amb aquest DNI o l'API no respon.")
+            } else {
+                clientes.clear()
+                clientes.addAll(repository.findAllClientes())
+                onResult("Client afegit correctament!")
+            }
+        }
     }
 
     /**
-     * Añade un vehículo nuevo y primero valida que la matrícula tenga
-     * el formato correcto
-     * devuelve un mensaje de error.
+     * Afegeix un nou vehicle a l'API REST.
+     * Valida la matrícula abans d'enviar-la.
      *
-     * @return Mensaje con el resultado de la operación.
+     * @return Missatge amb el resultat de l'operació.
      */
     fun agregarVehiculo(
         id: String,
@@ -72,26 +114,31 @@ class TallerViewModel {
         tipoVehiculo: String,
         anyoFabricacion: Int,
         kilometros: Int,
-        clienteId: String
-    ): String {
-        return try {
-            val v = Vehiculo(id, matricula, marca, modelo, tipoVehiculo, anyoFabricacion, kilometros, clienteId)
-            v.validarMatricula(matricula)
-            val ok = repository.saveVehiculo(v)
-            if (!ok) return "Error: ya existe un vehiculo con ese ID."
-            vehiculos.clear()
-            vehiculos.addAll(repository.findAllVehiculos())
-            "Vehiculo añadido correctamente!"
-        } catch (e: MatriculaInvalida) {
-            "Error: ${e.message}"
+        clienteId: String,
+        onResult: (String) -> Unit
+    ) {
+        viewModelScope.launch {
+            try {
+                val v = Vehiculo(id, matricula, marca, modelo, tipoVehiculo, anyoFabricacion, kilometros, clienteId)
+                v.validarMatricula(matricula)
+                val ok = repository.saveVehiculo(v)
+                if (!ok) {
+                    onResult("Error: ja existeix un vehicle amb aquest ID o l'API no respon.")
+                } else {
+                    vehiculos.clear()
+                    vehiculos.addAll(repository.findAllVehiculos())
+                    onResult("Vehicle afegit correctament!")
+                }
+            } catch (e: MatriculaInvalida) {
+                onResult("Error: ${e.message}")
+            }
         }
     }
 
     /**
-     * Crea una reparación nueva para un vehículo y comprueba que el vehículo
-     * exista antes de guardarla. si no existe, devuelve un mensaje de error.
+     * Crea una nova reparació a l'API REST.
      *
-     * @return Mensaje con el resultado
+     * @return Missatge amb el resultat de l'operació.
      */
     fun agregarReparacion(
         id: String,
@@ -101,24 +148,35 @@ class TallerViewModel {
         averia: String,
         costoPiezas: Double,
         costoManoDeObra: Double,
-        kilometrosEntrada: Int
-    ): String {
-        val ok = repository.saveServicio(
-            Reparacion(id, vehiculoId, clienteId, fechaInicio, averia,
-                costoPiezas = costoPiezas, costoManoDeObra = costoManoDeObra,
-                kilometrosEntrada = kilometrosEntrada)
-        )
-        if (!ok) return "Error: no existe el vehiculo con ese ID."
-        servicios.clear()
-        servicios.addAll(repository.findAllServicios())
-        return "Reparacion creada correctamente!"
+        kilometrosEntrada: Int,
+        onResult: (String) -> Unit
+    ) {
+        viewModelScope.launch {
+            val ok = repository.saveReparacion(
+                Reparacion(
+                    id, vehiculoId, clienteId, fechaInicio, averia,
+                    costoPiezas = costoPiezas,
+                    costoManoDeObra = costoManoDeObra,
+                    kilometrosEntrada = kilometrosEntrada
+                )
+            )
+            if (!ok) {
+                onResult("Error: no s'ha pogut crear la reparació o l'API no respon.")
+            } else {
+                val reparaciones = repository.findAllReparaciones()
+                val mantenimientos = servicios.filterIsInstance<Mantenimiento>()
+                servicios.clear()
+                servicios.addAll(reparaciones)
+                servicios.addAll(mantenimientos)
+                onResult("Reparació creada correctament!")
+            }
+        }
     }
 
     /**
-     * Crea un mantenimiento nuevo para un vehículo y comprueba que el vehículo
-     * exista antes de guardarlo. Si no existe, devuelve un mensaje de error
+     * Crea un nou manteniment a l'API REST.
      *
-     * @return Mensaje con el resultado
+     * @return Missatge amb el resultat de l'operació.
      */
     fun agregarMantenimiento(
         id: String,
@@ -129,15 +187,26 @@ class TallerViewModel {
         kilometrosVehiculo: Int,
         intervaloKm: Int,
         productoUtilizado: String,
-        costoProducto: Double
-    ): String {
-        val ok = repository.saveServicio(
-            Mantenimiento(id, vehiculoId, clienteId, fechaInicio, tipoMantenimiento,
-                kilometrosVehiculo, intervaloKm, productoUtilizado, costoProducto)
-        )
-        if (!ok) return "Error: no existe el vehiculo con ese ID."
-        servicios.clear()
-        servicios.addAll(repository.findAllServicios())
-        return "Mantenimiento creado correctamente!"
+        costoProducto: Double,
+        onResult: (String) -> Unit
+    ) {
+        viewModelScope.launch {
+            val ok = repository.saveMantenimiento(
+                Mantenimiento(
+                    id, vehiculoId, clienteId, fechaInicio, tipoMantenimiento,
+                    kilometrosVehiculo, intervaloKm, productoUtilizado, costoProducto
+                )
+            )
+            if (!ok) {
+                onResult("Error: no s'ha pogut crear el manteniment o l'API no respon.")
+            } else {
+                val reparaciones = servicios.filterIsInstance<Reparacion>()
+                val mantenimientos = repository.findAllMantenimientos()
+                servicios.clear()
+                servicios.addAll(reparaciones)
+                servicios.addAll(mantenimientos)
+                onResult("Manteniment creat correctament!")
+            }
+        }
     }
 }

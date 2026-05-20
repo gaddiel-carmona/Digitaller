@@ -29,18 +29,18 @@ fun MantenimientoScreen(viewModel: TallerViewModel, onBack: () -> Unit) {
         modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Button(onClick = onBack) { Text("← Volver") }
-        Text("Crear mantenimiento", style = MaterialTheme.typography.h6)
+        Button(onClick = onBack) { Text("← Tornar") }
+        Text("Crear manteniment", style = MaterialTheme.typography.h6)
 
-        TextField(value = id, onValueChange = { id = it }, label = { Text("ID (ej: m001)") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = vehiculoId, onValueChange = { vehiculoId = it }, label = { Text("ID del vehiculo") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = clienteId, onValueChange = { clienteId = it }, label = { Text("DNI del cliente") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = fecha, onValueChange = { fecha = it }, label = { Text("Fecha inicio (yyyy-mm-dd)") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = tipo, onValueChange = { tipo = it }, label = { Text("Tipo (ACEITE, NEUMATICOS, FRENOS, FILTROS, CORREA)") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = km, onValueChange = { km = it }, label = { Text("Kilometros del vehiculo") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = intervalo, onValueChange = { intervalo = it }, label = { Text("Intervalo de km") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = producto, onValueChange = { producto = it }, label = { Text("Producto utilizado") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = costo, onValueChange = { costo = it }, label = { Text("Costo del producto") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = id, onValueChange = { id = it }, label = { Text("ID (ex: m001)") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = vehiculoId, onValueChange = { vehiculoId = it }, label = { Text("ID del vehicle") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = clienteId, onValueChange = { clienteId = it }, label = { Text("DNI del client") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = fecha, onValueChange = { fecha = it }, label = { Text("Data inici (yyyy-mm-dd)") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = tipo, onValueChange = { tipo = it }, label = { Text("Tipus (ACEITE, NEUMATICOS, FRENOS, FILTROS, CORREA)") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = km, onValueChange = { km = it }, label = { Text("Quilòmetres del vehicle") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = intervalo, onValueChange = { intervalo = it }, label = { Text("Interval de km") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = producto, onValueChange = { producto = it }, label = { Text("Producte utilitzat") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = costo, onValueChange = { costo = it }, label = { Text("Cost del producte") }, modifier = Modifier.fillMaxWidth())
 
         Button(onClick = {
             val tipoMantenimiento = try {
@@ -48,13 +48,18 @@ fun MantenimientoScreen(viewModel: TallerViewModel, onBack: () -> Unit) {
             } catch (e: Exception) { null }
 
             if (tipoMantenimiento == null) {
-                mensaje = "Error: tipo de mantenimiento no valido."
+                mensaje = "Error: tipus de manteniment no vàlid."
             } else {
-                mensaje = viewModel.agregarMantenimiento(id, vehiculoId, clienteId, fecha, tipoMantenimiento,
-                    km.toIntOrNull() ?: 0, intervalo.toIntOrNull() ?: 0, producto, costo.toDoubleOrNull() ?: 0.0)
-                if (!mensaje.startsWith("Error")) {
-                    id = ""; vehiculoId = ""; clienteId = ""; fecha = ""
-                    tipo = "ACEITE"; km = ""; intervalo = ""; producto = ""; costo = ""
+                viewModel.agregarMantenimiento(
+                    id, vehiculoId, clienteId, fecha, tipoMantenimiento,
+                    km.toIntOrNull() ?: 0, intervalo.toIntOrNull() ?: 0,
+                    producto, costo.toDoubleOrNull() ?: 0.0
+                ) { resultat ->
+                    mensaje = resultat
+                    if (!resultat.startsWith("Error")) {
+                        id = ""; vehiculoId = ""; clienteId = ""; fecha = ""
+                        tipo = "ACEITE"; km = ""; intervalo = ""; producto = ""; costo = ""
+                    }
                 }
             }
         }) { Text("Crear") }
@@ -62,7 +67,7 @@ fun MantenimientoScreen(viewModel: TallerViewModel, onBack: () -> Unit) {
         if (mensaje.isNotEmpty()) Text(mensaje)
 
         Spacer(Modifier.height(16.dp))
-        Text("Mantenimientos:", style = MaterialTheme.typography.h6)
+        Text("Manteniments:", style = MaterialTheme.typography.h6)
         viewModel.servicios.filterIsInstance<Mantenimiento>().forEach {
             Text("${it.id} - ${it.tipoMantenimiento.name} | ${it.calcularCosto()}€")
         }

@@ -1,3 +1,4 @@
+
 package org.digitaller.project.ui
 
 import androidx.compose.foundation.layout.*
@@ -26,31 +27,37 @@ fun VehiculoScreen(viewModel: TallerViewModel, onBack: () -> Unit) {
         modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Button(onClick = onBack) { Text("← Volver") }
-        Text("Añadir vehiculo", style = MaterialTheme.typography.h6)
+        Button(onClick = onBack) { Text("← Tornar") }
+        Text("Afegir vehicle", style = MaterialTheme.typography.h6)
 
-        TextField(value = id, onValueChange = { id = it }, label = { Text("ID (ej: v001)") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = matricula, onValueChange = { matricula = it }, label = { Text("Matricula") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = id, onValueChange = { id = it }, label = { Text("ID (ex: v001)") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = matricula, onValueChange = { matricula = it }, label = { Text("Matrícula") }, modifier = Modifier.fillMaxWidth())
         TextField(value = marca, onValueChange = { marca = it }, label = { Text("Marca") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = modelo, onValueChange = { modelo = it }, label = { Text("Modelo") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = tipo, onValueChange = { tipo = it }, label = { Text("Tipo de vehiculo") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = anyo, onValueChange = { anyo = it }, label = { Text("Año de fabricacion") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = km, onValueChange = { km = it }, label = { Text("Kilometros") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = clienteId, onValueChange = { clienteId = it }, label = { Text("DNI del cliente") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = modelo, onValueChange = { modelo = it }, label = { Text("Model") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = tipo, onValueChange = { tipo = it }, label = { Text("Tipus de vehicle") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = anyo, onValueChange = { anyo = it }, label = { Text("Any de fabricació") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = km, onValueChange = { km = it }, label = { Text("Quilòmetres") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = clienteId, onValueChange = { clienteId = it }, label = { Text("DNI del client") }, modifier = Modifier.fillMaxWidth())
 
         Button(onClick = {
-            mensaje = viewModel.agregarVehiculo(id, matricula, marca, modelo, tipo,
-                anyo.toIntOrNull() ?: 0, km.toIntOrNull() ?: 0, clienteId)
-            if (!mensaje.startsWith("Error")) {
-                id = ""; matricula = ""; marca = ""; modelo = ""
-                tipo = ""; anyo = ""; km = ""; clienteId = ""
+            viewModel.agregarVehiculo(
+                id, matricula, marca, modelo, tipo,
+                anyo.toIntOrNull() ?: 0, km.toIntOrNull() ?: 0, clienteId
+            ) { resultat ->
+                mensaje = resultat
+                if (!resultat.startsWith("Error")) {
+                    id = ""; matricula = ""; marca = ""; modelo = ""
+                    tipo = ""; anyo = ""; km = ""; clienteId = ""
+                }
             }
-        }) { Text("Añadir") }
+        }) { Text("Afegir") }
 
         if (mensaje.isNotEmpty()) Text(mensaje)
 
         Spacer(Modifier.height(16.dp))
-        Text("Vehiculos registrados:", style = MaterialTheme.typography.h6)
-        viewModel.vehiculos.forEach { Text("${it.id} - ${it.descripcion()} | ${it.kilometros} km") }
+        Text("Vehicles registrats:", style = MaterialTheme.typography.h6)
+        viewModel.vehiculos.forEach {
+            Text("${it.id} - ${it.descripcion()} | ${it.kilometros} km")
+        }
     }
 }

@@ -11,7 +11,7 @@ import org.digitaller.project.models.Reparacion
 import org.digitaller.project.viewmodel.TallerViewModel
 
 @Composable
-fun ReparacionScreen(viewModel: TallerViewModel, onBack: () -> Unit) {
+fun ReparacionesScreen(viewModel: TallerViewModel, onBack: () -> Unit) {
 
     var id by remember { mutableStateOf("") }
     var vehiculoId by remember { mutableStateOf("") }
@@ -27,31 +27,37 @@ fun ReparacionScreen(viewModel: TallerViewModel, onBack: () -> Unit) {
         modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Button(onClick = onBack) { Text("← Volver") }
-        Text("Crear reparacion", style = MaterialTheme.typography.h6)
+        Button(onClick = onBack) { Text("← Tornar") }
+        Text("Crear reparació", style = MaterialTheme.typography.h6)
 
-        TextField(value = id, onValueChange = { id = it }, label = { Text("ID (ej: r001)") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = vehiculoId, onValueChange = { vehiculoId = it }, label = { Text("ID del vehiculo") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = clienteId, onValueChange = { clienteId = it }, label = { Text("DNI del cliente") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = fecha, onValueChange = { fecha = it }, label = { Text("Fecha inicio (yyyy-mm-dd)") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = averia, onValueChange = { averia = it }, label = { Text("Descripcion de la averia") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = costoPiezas, onValueChange = { costoPiezas = it }, label = { Text("Costo piezas") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = costoMano, onValueChange = { costoMano = it }, label = { Text("Costo mano de obra") }, modifier = Modifier.fillMaxWidth())
-        TextField(value = km, onValueChange = { km = it }, label = { Text("Kilometros de entrada") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = id, onValueChange = { id = it }, label = { Text("ID (ex: r001)") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = vehiculoId, onValueChange = { vehiculoId = it }, label = { Text("ID del vehicle") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = clienteId, onValueChange = { clienteId = it }, label = { Text("DNI del client") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = fecha, onValueChange = { fecha = it }, label = { Text("Data inici (yyyy-mm-dd)") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = averia, onValueChange = { averia = it }, label = { Text("Descripció de l'averia") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = costoPiezas, onValueChange = { costoPiezas = it }, label = { Text("Cost peces") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = costoMano, onValueChange = { costoMano = it }, label = { Text("Cost mà d'obra") }, modifier = Modifier.fillMaxWidth())
+        TextField(value = km, onValueChange = { km = it }, label = { Text("Quilòmetres d'entrada") }, modifier = Modifier.fillMaxWidth())
 
         Button(onClick = {
-            mensaje = viewModel.agregarReparacion(id, vehiculoId, clienteId, fecha, averia,
-                costoPiezas.toDoubleOrNull() ?: 0.0, costoMano.toDoubleOrNull() ?: 0.0, km.toIntOrNull() ?: 0)
-            if (!mensaje.startsWith("Error")) {
-                id = ""; vehiculoId = ""; clienteId = ""; fecha = ""
-                averia = ""; costoPiezas = ""; costoMano = ""; km = ""
+            viewModel.agregarReparacion(
+                id, vehiculoId, clienteId, fecha, averia,
+                costoPiezas.toDoubleOrNull() ?: 0.0,
+                costoMano.toDoubleOrNull() ?: 0.0,
+                km.toIntOrNull() ?: 0
+            ) { resultat ->
+                mensaje = resultat
+                if (!resultat.startsWith("Error")) {
+                    id = ""; vehiculoId = ""; clienteId = ""; fecha = ""
+                    averia = ""; costoPiezas = ""; costoMano = ""; km = ""
+                }
             }
         }) { Text("Crear") }
 
         if (mensaje.isNotEmpty()) Text(mensaje)
 
         Spacer(Modifier.height(16.dp))
-        Text("Reparaciones:", style = MaterialTheme.typography.h6)
+        Text("Reparacions:", style = MaterialTheme.typography.h6)
         viewModel.servicios.filterIsInstance<Reparacion>().forEach {
             Text("${it.id} - ${it.averia} | ${it.calcularCosto()}€")
         }

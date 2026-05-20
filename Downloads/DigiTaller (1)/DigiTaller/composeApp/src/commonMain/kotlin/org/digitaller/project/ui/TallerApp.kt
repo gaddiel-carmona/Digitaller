@@ -13,7 +13,7 @@ fun TallerApp(viewModel: TallerViewModel) {
             "MENU" -> MainMenu(onSelect = { pantalla = it })
             "CLIENTES" -> ClienteScreen(viewModel = viewModel, onBack = { pantalla = "MENU" })
             "VEHICULOS" -> VehiculoScreen(viewModel = viewModel, onBack = { pantalla = "MENU" })
-            "REPARACIONES" -> ReparacionScreen(viewModel = viewModel, onBack = { pantalla = "MENU" })
+            "REPARACIONES" -> ReparacionesScreen(viewModel = viewModel, onBack = { pantalla = "MENU" })
             "MANTENIMIENTOS" -> MantenimientoScreen(viewModel = viewModel, onBack = { pantalla = "MENU" })
         }
     }
